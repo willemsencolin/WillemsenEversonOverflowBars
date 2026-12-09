@@ -1,18 +1,17 @@
-# Core (planet_search_to_csv.py, bar_area_discharge_pipeline.py, bar_uncertainty.py)
-requests>=2.31.0
-pandas>=2.0.0
-numpy>=1.24.0
+# Python packages for the Planet image selection script and the analysis notebook.
+# Install with:  pip install -r requirements.txt
+#
+# The ArcGIS scripts in scripts/arcgis/ need arcpy, which comes with ArcGIS Pro and
+# cannot be installed with pip. Run those scripts with ArcGIS Pro's own Python.
 
-# Notebook figures (LowFlowDataAnalysis.ipynb)
-matplotlib>=3.7.0
-scipy>=1.10.0
+# scripts/discharge_filtered_planet.py
+requests>=2.31
+pandas>=2.0
+numpy>=1.24
 
-# Model-to-GIS script (nooksack_model_to_gis.py)
-netCDF4>=1.6.5        # if pip fails to build this: conda install -c conda-forge netcdf4
-geopandas>=0.14.0
-shapely>=2.0.0
-pyproj>=3.5.0
+# scripts/WillemsenSeniorThesisDataAnalysis.ipynb (also uses pandas and numpy)
+matplotlib>=3.5
+scipy>=1.9
 
-# Optional: running the notebook
-# ipykernel
-# jupyterlab
+# To open and run the notebook
+jupyterlab>=4.0

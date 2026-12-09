@@ -2,7 +2,7 @@
 
 Code for Flood-Driven Changes in Gravel Bar Aerial Extent at Everson Overflow, Nooksack River by Colin Willemsen, which measures gravel bar area change on the Nooksack River near Everson, Washington, from Planet satellite imagery and relates it to river discharge.
 
-**Note:** The bar shapefiles are too large for this repository and are available to download from Zenodo: `https://doi.org/10.5281/zenodo.24992651`.
+**Note:** The bar shapefiles are too large for this repository and are available to download from Zenodo: [https://doi.org/10.5281/zenodo.24992651](https://doi.org/10.5281/zenodo.24992651).
 
 ## Datasets
 
@@ -24,11 +24,11 @@ Searches Planet's Data API using `scripts/filter_with_geom.json` and keeps image
 python scripts/discharge_filtered_planet.py --usgs-site 12211200 --q-low 36 --q-high 50
 ```
 
-The 36 and 50 m³/s values are min and max discharge values I used for low flow.Outputs are `data/raw/planet_search_results.csv` and `data/processed/planet_images_discharge_<site>_<low>-<high>.csv`. Choosing the final images is manual and the scenes used are saved to `data/raw/planet_filenames.txt`.
+The 36 and 50 m³/s values are min and max discharge values I used for low flow. Outputs are `data/raw/planet_search_results.csv` and `data/processed/planet_images_discharge_<site>_<low>-<high>.csv`. Choosing the final images is manual and the scenes used are saved to `data/raw/planet_filenames.txt`.
 
 ### 2. Bar mapping in ArcGIS Pro (`scripts/arcgis/`)
 
-Bars were traced by hand on each chosen image, plus 10 repeat traces of one reference bar per quality class to measure tracing error. The traces are the Zenodo shapefiles. The scripts below run in order in the ArcGIS Pro Python command prompt from `arcgis/`; all paths and field names are in `config.py`.
+Bars were traced by hand on each chosen image, plus 10 repeat traces of one reference bar per quality class to measure tracing error. The traces are the Zenodo shapefiles. Before running the scripts, download the shapefile zips from Zenodo and unzip them directly into `data/raw/` so that files such as `data/raw/LowFlowBarShapefiles.shp` exist. The scripts below run in order in the ArcGIS Pro Python command prompt from `scripts/arcgis/`; all paths and field names are in `config.py`.
 
 - `01_image_quality_error.py` turns the scatter of the repeat traces into a boundary error (m) for each image quality class, saved to `data/processed/image_quality_error.json`. 
 - `02_error_band.py` applies that error to every trace (see below), giving its area error and area range, and builds an error-band polygon along the bar-water boundary.

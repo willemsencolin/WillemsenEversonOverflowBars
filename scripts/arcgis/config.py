@@ -13,7 +13,7 @@ from pathlib import Path
 #   data/processed/  results geodatabase, json and csv hand-off files
 # ----------------------------------------------------------------------------
 HERE = Path(__file__).resolve().parent
-REPO_ROOT = HERE.parent
+REPO_ROOT = HERE.parent.parent
 DATA_RAW = REPO_ROOT / "data" / "raw"
 DATA_PROCESSED = REPO_ROOT / "data" / "processed"
 
