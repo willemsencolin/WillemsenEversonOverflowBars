@@ -1,6 +1,6 @@
 # Gravel Bar Change on the Nooksack River
 
-Code for `Flood-Driven Changes in Gravel Bar Aerial Extent at Everson Overflow, Nooksack River` by `Colin Willemsen`, which measures gravel bar area change on the Nooksack River near Everson, Washington, from Planet satellite imagery and relates it to river discharge.
+Code for Flood-Driven Changes in Gravel Bar Aerial Extent at Everson Overflow, Nooksack River by Colin Willemsen, which measures gravel bar area change on the Nooksack River near Everson, Washington, from Planet satellite imagery and relates it to river discharge.
 
 **Note:** The bar shapefiles are too large for this repository and are available to download from Zenodo: `https://doi.org/10.5281/zenodo.24992652`.
 
