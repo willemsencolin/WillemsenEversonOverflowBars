@@ -1,0 +1,31 @@
+{
+  "description": "ImageQualityError (m) = SD of trace area / mean bar-water boundary length",
+  "reference_bar": 10,
+  "reference_length_m": 1111.6711053545566,
+  "sample_sd": true,
+  "image_quality_error_m": {
+    "Good": 0.47155690811354056,
+    "Medium": 0.5786807917029142,
+    "Poor": 0.5325975536182024
+  },
+  "per_quality": {
+    "Good": {
+      "n": 10,
+      "sd_area_m2": 579.9399305906918,
+      "mean_boundary_len_m": 1229.8408116015871,
+      "image_quality_error_m": 0.47155690811354056
+    },
+    "Medium": {
+      "n": 10,
+      "sd_area_m2": 708.1451807439221,
+      "mean_boundary_len_m": 1223.7233219026093,
+      "image_quality_error_m": 0.5786807917029142
+    },
+    "Poor": {
+      "n": 10,
+      "sd_area_m2": 643.8446587693752,
+      "mean_boundary_len_m": 1208.8764854352323,
+      "image_quality_error_m": 0.5325975536182024
+    }
+  }
+}

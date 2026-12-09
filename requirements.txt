@@ -1,0 +1,18 @@
+# Core (planet_search_to_csv.py, bar_area_discharge_pipeline.py, bar_uncertainty.py)
+requests>=2.31.0
+pandas>=2.0.0
+numpy>=1.24.0
+
+# Notebook figures (LowFlowDataAnalysis.ipynb)
+matplotlib>=3.7.0
+scipy>=1.10.0
+
+# Model-to-GIS script (nooksack_model_to_gis.py)
+netCDF4>=1.6.5        # if pip fails to build this: conda install -c conda-forge netcdf4
+geopandas>=0.14.0
+shapely>=2.0.0
+pyproj>=3.5.0
+
+# Optional: running the notebook
+# ipykernel
+# jupyterlab

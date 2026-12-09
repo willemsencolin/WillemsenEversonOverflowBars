@@ -1,0 +1,7 @@
+Variable,Group,Images (n),Min,25th pct,Median,Mean,75th pct,Max,Std dev,First image,Last image
+North Cedarville discharge (m³/s),Low flow,23,33.68,39.34,41.04,41.11,42.73,49.52,4.16,2018-08-17,2026-07-05
+North Cedarville discharge (m³/s),Moderate flow,6,105.84,131.38,135.84,131.55,138.81,142.07,13.24,2019-10-26,2026-01-17
+Everson discharge (m³/s),Low flow,23,36.79,43.16,45.0,45.22,47.54,49.52,3.28,2018-08-17,2026-07-05
+Everson discharge (m³/s),Moderate flow,6,119.14,135.91,141.36,139.75,145.32,155.93,12.36,2019-10-26,2026-01-17
+Everson stage (m),Low flow,23,22.17,22.31,22.35,22.38,22.51,22.65,0.13,2018-08-17,2026-07-05
+Everson stage (m),Moderate flow,6,23.01,23.03,23.05,23.06,23.09,23.15,0.05,2019-10-26,2026-01-17
