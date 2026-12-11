@@ -39,6 +39,7 @@ import sys
 import json
 import argparse
 from datetime import date, timedelta
+from dataretrieval import waterdata
 
 import requests
 import pandas as pd
@@ -155,70 +156,62 @@ def search_planet(args):
 # USGS discharge filtering
 # ---------------------------------------------------------------------------
 
-def get_usgs_uv(site_no, begin_date="2016-10-01", end_date=None):
+def get_usgs_uv(site_no, begin_date="2016-10-01", end_date=None,
+                local_tz="America/Los_Angeles"):
     """
-    Pull unit-value (sub-daily) stage and discharge for a USGS gage and
-    return a tidy dataframe with columns:
+    Pull unit-value (sub-daily) stage and discharge for a USGS gage from the
+    USGS Water Data API and return a tidy dataframe with columns:
         date      - reading time, local gage wall-clock (naive)
-        date_utc  - reading time in UTC (naive), from the RDB tz_cd column
+        date_utc  - reading time in UTC (naive), as returned by the API
         height_m, discharge_cms
     """
-    if end_date is None:
-        end_date = date.today().strftime("%Y-%m-%d")
+    end = pd.Timestamp(end_date) if end_date else pd.Timestamp.today().normalize()
+    start = pd.Timestamp(begin_date)
 
-    url = (
-        f"{USGS_UV_URL}"
-        "?cb_00060=on&cb_00065=on"
-        "&format=rdb"
-        f"&site_no={site_no}"
-        "&legacy=1"
-        "&period="
-        f"&begin_date={begin_date}"
-        f"&end_date={end_date}"
-    )
+    # The continuous service returns at most 3 years per request,
+    # so fetch one calendar year at a time.
+    frames = []
+    for y0 in pd.date_range(start, end, freq="YS").union([start]):
+        y1 = min(y0 + pd.DateOffset(years=1), end)
+        if y0 >= y1:
+            continue
+        part, _ = waterdata.get_continuous(
+            monitoring_location_id=f"USGS-{site_no}",
+            parameter_code=["00060", "00065"],
+            time=f"{y0:%Y-%m-%d}/{y1:%Y-%m-%d}",
+        )
+        if part is not None and len(part):
+            frames.append(part)
 
-    raw = pd.read_csv(url, sep="\t", comment="#", dtype=str)
-    raw = raw.iloc[1:].reset_index(drop=True)  # drop RDB format row ("5s 15s 20d ...")
+    if not frames:
+        raise RuntimeError(f"Site {site_no}: no continuous data returned for "
+                           f"{start:%Y-%m-%d} to {end:%Y-%m-%d}")
+
+    long = pd.concat(frames, ignore_index=True)
+    long["value"] = pd.to_numeric(long["value"], errors="coerce")
+    long["time"] = pd.to_datetime(long["time"], utc=True)
+
+    # Long format (one row per time and parameter) -> one column per parameter.
+    # Year windows share their boundary timestamp, so drop duplicates first.
+    wide = (long.drop_duplicates(["time", "parameter_code"])
+                .pivot(index="time", columns="parameter_code", values="value"))
 
     def pick(code):
-        # Value columns end in _<code>; qualifier columns end in _<code>_cd,
-        # so they're excluded by this suffix match.
-        cols = [c for c in raw.columns if c.endswith(f"_{code}")]
-        if not cols:
-            return pd.Series(np.nan, index=raw.index)
-        vals = {c: pd.to_numeric(raw[c], errors="coerce") for c in cols}
-        # If a site has multiple series for the same parameter, use whichever
-        # has the most non-null data.
-        best = max(vals, key=lambda c: vals[c].notna().sum())
-        return vals[best]
-
-    local = pd.to_datetime(raw["datetime"])
-
-    # Convert to UTC using the tz_cd column (PST/PDT) so daylight saving is handled
-    if "tz_cd" in raw.columns:
-        hours = raw["tz_cd"].map(TZ_TO_UTC_HOURS)
-        if hours.isna().any():
-            print(f"  Warning: {int(hours.isna().sum())} readings have an unrecognized "
-                  f"tz_cd ({sorted(raw.loc[hours.isna(), 'tz_cd'].dropna().unique())}); "
-                  "they are excluded from matching.")
-    else:
-        print("  Warning: no tz_cd column; assuming America/Los_Angeles local time.")
-        hours = None
-
-    if hours is not None:
-        utc = local + pd.to_timedelta(hours, unit="h")
-    else:
-        utc = (local.dt.tz_localize("America/Los_Angeles", ambiguous="NaT",
-                                    nonexistent="NaT")
-                    .dt.tz_convert("UTC").dt.tz_localize(None))
+        if code not in wide.columns:
+            print(f"  Warning: no {code} data for site {site_no}")
+            return pd.Series(np.nan, index=wide.index)
+        return wide[code]
 
     out = pd.DataFrame({
-        "date": local,
-        "date_utc": utc,
-        "height_m": pick("00065") * 0.3048,
-        "discharge_cms": pick("00060") * 0.0283,
+        "date": wide.index.tz_convert(local_tz).tz_localize(None),
+        "date_utc": wide.index.tz_localize(None),
+        "height_m": pick("00065").values * 0.3048,
+        "discharge_cms": pick("00060").values * 0.0283168,
     })
-    return out.dropna(subset=["date", "date_utc"])
+
+    # Trim to the requested local-time window
+    out = out[(out["date"] >= start) & (out["date"] <= end)]
+    return out.dropna(subset=["date", "date_utc"]).reset_index(drop=True)
 
 
 def filter_by_discharge(planet_df, usgs_site, q_low, q_high, max_offset_min=30):

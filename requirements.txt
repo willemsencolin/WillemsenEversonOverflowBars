@@ -12,6 +12,7 @@ numpy>=1.24
 # scripts/WillemsenSeniorThesisDataAnalysis.ipynb (also uses pandas and numpy)
 matplotlib>=3.5
 scipy>=1.9
+dataretrieval>=1.1.1   # USGS Water Data API
 
 # To open and run the notebook
 jupyterlab>=4.0
